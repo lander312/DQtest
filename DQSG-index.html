@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>勇者鬥惡龍：破限亂鬥 - 冒險者攻略終端 v6.1</title>
+<title>勇者鬥惡龍：破限亂鬥 - 冒險者攻略終端 v6.2 (究極完全版)</title>
 <style>
     /* === 遊戲大廳底色與全局設定 === */
     body {
@@ -167,7 +167,7 @@
     .tier-item-part { font-size: 0.7em; background-color: #415a77; padding: 2px 8px; border-radius: 12px; color: white; white-space: nowrap; }
     .tier-item-desc { font-size: 0.95em; color: #dcdde1; line-height: 1.5; }
 
-    /* === DQ 經典雙層白框黑底對話窗 === */
+    /* === DQ 經典雙層白框黑底對話窗 (農場專用) === */
     .dq-classic-window {
         background-color: #000000;
         border: 3px solid #ffffff;
@@ -203,40 +203,13 @@
         filter: drop-shadow(1px 1px 0px #fff) drop-shadow(-1px -1px 0px #fff); 
     }
 
-    .monster-data {
-        flex: 1;
-    }
+    .monster-data { flex: 1; }
+    .monster-header { display: flex; flex-direction: column; gap: 8px; border-bottom: 2px dashed #444; padding-bottom: 12px; margin-bottom: 12px; }
+    .monster-name { font-size: 1.3em; color: #ffffff; font-weight: bold; letter-spacing: 2px; }
 
-    .monster-header {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-        border-bottom: 2px dashed #444;
-        padding-bottom: 12px;
-        margin-bottom: 12px;
-    }
-
-    .monster-name {
-        font-size: 1.3em;
-        color: #ffffff;
-        font-weight: bold;
-        letter-spacing: 2px;
-    }
-
-    /* ★ 這裡是最新的關卡標籤 UI 設計 ★ */
-    .stage-container {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 6px;
-    }
-    
-    .stage-label {
-        font-size: 0.85em;
-        color: #9cb4d8;
-        margin-right: 4px;
-    }
-
+    /* 關卡標籤 UI */
+    .stage-container { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .stage-label { font-size: 0.85em; color: #9cb4d8; margin-right: 4px; }
     .stage-badge {
         background-color: #1c2e4a;
         border: 1px solid #f8d038;
@@ -246,15 +219,10 @@
         font-size: 0.85em;
         font-weight: bold;
         box-shadow: 1px 1px 3px rgba(0,0,0,0.6);
-        font-family: monospace; /* 數字使用等寬字體更整齊 */
+        font-family: monospace;
     }
 
-    .monster-drops {
-        font-size: 1.05em;
-        color: #cccccc;
-        line-height: 1.6;
-    }
-    
+    .monster-drops { font-size: 1.05em; color: #cccccc; line-height: 1.6; }
     .drop-stat { color: #4cd137; font-weight: bold; }
     .drop-skill { color: #00d2d3; font-weight: bold; }
     
@@ -301,31 +269,225 @@
             <button class="menu-btn" onclick="switchTab('hpmp', this)">❤️ 最大HP & MP</button>
             <button class="menu-btn" onclick="switchTab('strength', this)">💪 力量</button>
             <button class="menu-btn" onclick="switchTab('agility', this)">💨 速度</button>
+            
             <div class="menu-category">【進階戰鬥屬性】</div>
             <button class="menu-btn" onclick="switchTab('deftness', this)">🎯 靈巧</button>
             <button class="menu-btn" onclick="switchTab('resilience', this)">🛡️ 耐力</button>
             <button class="menu-btn" onclick="switchTab('magicmight', this)">☄️ 攻擊魔力</button>
             <button class="menu-btn" onclick="switchTab('magicmend', this)">✨ 回復魔力</button>
             <button class="menu-btn" onclick="switchTab('spelldef', this)">🔮 咒文守備力</button>
+            
             <div class="menu-category">【最強裝備圖鑑】</div>
             <button class="menu-btn" onclick="switchTab('tier-weapon', this)">🗡️ 最強武器 (全圖鑑)</button>
             <button class="menu-btn" onclick="switchTab('tier-armor', this)">🛡️ 最強防具 (全部位)</button>
+            
             <div class="menu-category">【周回攻略清單】</div>
             <button class="menu-btn active" onclick="switchTab('farm-memory', this)">👻 記憶體農場 (推薦)</button>
         </aside>
 
         <main class="dq-content-box">
             
-            <div id="hpmp" class="dq-card"><h2 class="card-title">❤️ 最大HP / 💧 最大MP</h2><div class="card-content"><p>決定你能承受容錯傷害的空間與施放必殺技的次數。</p></div></div>
-            <div id="strength" class="dq-card"><h2 class="card-title">💪 力量 (ちから)</h2><div class="card-content"><p>轉化為物理攻擊力，決定劍技、格鬥技傷害。</p></div></div>
-            <div id="agility" class="dq-card"><h2 class="card-title">💨 速度 (すばやさ)</h2><div class="card-content"><p>影響動作玩法中的墊步無敵時間與冷卻。</p></div></div>
-            <div id="deftness" class="dq-card"><h2 class="card-title">🎯 靈巧 (きようさ)</h2><div class="card-content"><p>影響物理與魔法觸發會心/暴走一擊的機率。</p></div></div>
-            <div id="resilience" class="dq-card"><h2 class="card-title">🛡️ 耐力 (みのまもり)</h2><div class="card-content"><p>轉化為物理防禦力，防秒殺保命符。</p></div></div>
-            <div id="magicmight" class="dq-card"><h2 class="card-title">☄️ 攻擊魔力 (こうげき魔力)</h2><div class="card-content"><p>決定攻擊型魔法的極限傷害。</p></div></div>
-            <div id="magicmend" class="dq-card"><h2 class="card-title">✨ 回復魔力 (かいふく魔力)</h2><div class="card-content"><p>直接影響補血咒文的補血量，僧侶核心屬性。</p></div></div>
-            <div id="spelldef" class="dq-card"><h2 class="card-title">🔮 咒文守備力 (呪文耐性)</h2><div class="card-content"><p>受到敵方屬性魔法時大幅減少扣血量。</p></div></div>
-            <div id="tier-weapon" class="dq-card"><h2 class="card-title">🗡️ 最強武器排行</h2><div class="card-content"><p>請參考完整武器清單...</p></div></div>
-            <div id="tier-armor" class="dq-card"><h2 class="card-title">🛡️ 最強防具綜合排行</h2><div class="card-content"><p>請參考完整防具清單...</p></div></div>
+            <div id="hpmp" class="dq-card">
+                <h2 class="card-title">❤️ 最大HP / 💧 最大MP</h2>
+                <div class="card-content">
+                    <ul>
+                        <li><span class="highlight-heal">最大HP：</span>你的生命值上限，決定你能承受容錯傷害的空間。</li>
+                        <li><span class="highlight-mag">最大MP：</span>施放必殺技與魔法咒文的能量上限。</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div id="strength" class="dq-card">
+                <h2 class="card-title">💪 力量 (ちから)</h2>
+                <div class="card-content">
+                    <ul><li><span class="highlight-phy">基礎物理攻擊力：</span>力量直接轉化為面板攻擊力，決定劍技、格鬥技傷害。</li></ul>
+                    <p><span class="highlight-tip">💡 職業推薦：</span>「戰士」與「武術家」。</p>
+                </div>
+            </div>
+
+            <div id="agility" class="dq-card">
+                <h2 class="card-title">💨 速度 (すばやさ)</h2>
+                <div class="card-content">
+                    <ul><li><span class="highlight-tip">迴避率與機動性：</span>影響動作玩法中的墊步無敵時間與冷卻。</li></ul>
+                </div>
+            </div>
+
+            <div id="deftness" class="dq-card">
+                <h2 class="card-title">🎯 靈巧 (きようさ)</h2>
+                <div class="card-content">
+                    <ul>
+                        <li><span class="highlight-phy">物理會心一擊率：</span>影響物理攻擊觸發暴擊的機率。</li>
+                        <li><span class="highlight-mag">咒文暴走率：</span>影響魔法咒文觸發暴擊的機率。</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div id="resilience" class="dq-card">
+                <h2 class="card-title">🛡️ 耐力 (みのまもり)</h2>
+                <div class="card-content">
+                    <ul><li><span class="highlight-phy">基礎物理防禦力：</span>減免普通物理傷害，防秒殺保命符。</li></ul>
+                </div>
+            </div>
+
+            <div id="magicmight" class="dq-card">
+                <h2 class="card-title">☄️ 攻擊魔力 (こうげき魔力)</h2>
+                <div class="card-content">
+                    <ul><li><span class="highlight-mag">攻擊咒文威力：</span>決定美拉、基拉等攻擊型魔法的極限傷害。</li></ul>
+                </div>
+            </div>
+            
+            <div id="magicmend" class="dq-card">
+                <h2 class="card-title">✨ 回復魔力 (かいふく魔力)</h2>
+                <div class="card-content">
+                    <ul><li><span class="highlight-heal">回復量加成：</span>直接影響補血咒文的補血量，僧侶核心屬性。</li></ul>
+                </div>
+            </div>
+
+            <div id="spelldef" class="dq-card">
+                <h2 class="card-title">🔮 咒文守備力 (呪文耐性)</h2>
+                <div class="card-content">
+                    <ul><li><span class="highlight-mag">減免魔法傷害：</span>受到敵方屬性魔法時大幅減少扣血量（不含吐息防禦）。</li></ul>
+                </div>
+            </div>
+
+            <div id="tier-weapon" class="dq-card">
+                <h2 class="card-title">🗡️ 最強武器排行 (AppMedia 綜合評級)</h2>
+                <div class="card-content">
+                    <p>涵蓋了全職業的頂尖裝備，局內割草與高難度 Boss 討伐戰綜合評比。</p>
+                    
+                    <div class="tier-row">
+                        <div class="tier-badge tier-ss">SS</div>
+                        <div class="tier-icon"><img src="https://static.wikia.nocookie.net/dragonquest/images/a/ab/DQT_Sword_of_Kings.png" alt="王者之劍"></div>
+                        <div class="tier-info">
+                            <div class="tier-item-name">王者之劍 (王者の剣) <span class="tier-item-part">單手劍</span></div>
+                            <div class="tier-item-desc"><b>【物理頂點】</b> 附帶超廣角光屬性斬擊技，高力量加成，無可挑剔的清怪與打王神器。</div>
+                        </div>
+                    </div>
+                    <div class="tier-row">
+                        <div class="tier-badge tier-ss">SS</div>
+                        <div class="tier-icon"><img src="https://static.wikia.nocookie.net/dragonquest/images/6/6f/DQT_Metal_king_sword.png" alt="金屬王之劍"></div>
+                        <div class="tier-info">
+                            <div class="tier-item-name">金屬王之劍 (メタルキングの剣) <span class="tier-item-part">單手劍</span></div>
+                            <div class="tier-item-desc"><b>【素材天花板】</b> 必定給予金屬系怪物傷害，且會心一擊率自帶極高補正，農怪刷等必備。</div>
+                        </div>
+                    </div>
+                    <div class="tier-row">
+                        <div class="tier-badge tier-ss">SS</div>
+                        <div class="tier-icon"><img src="https://static.wikia.nocookie.net/dragonquest/images/1/1a/DQT_Zenithian_sword.png" alt="天空之劍"></div>
+                        <div class="tier-info">
+                            <div class="tier-item-name">天空之劍 (天空の剣) <span class="tier-item-part">單手劍</span></div>
+                            <div class="tier-item-desc"><b>【無恥消Buff】</b> 專屬技能可引發強烈雷屬性爆炸，並且附帶「消除敵方所有增益狀態」的破格效果。</div>
+                        </div>
+                    </div>
+
+                    <div class="tier-row">
+                        <div class="tier-badge tier-s">S</div>
+                        <div class="tier-icon"><img src="https://static.wikia.nocookie.net/dragonquest/images/d/d4/DQT_Erdrick%27s_sword.png" alt="羅德之劍"></div>
+                        <div class="tier-info">
+                            <div class="tier-item-name">羅德之劍 (ロトの剣) <span class="tier-item-part">單手劍</span></div>
+                            <div class="tier-item-desc"><b>【極致爆發】</b> 面板攻擊力極高，專屬技能擁有極快的施放動作與無敵判定。</div>
+                        </div>
+                    </div>
+                    <div class="tier-row">
+                        <div class="tier-badge tier-s">S</div>
+                        <div class="tier-icon"><img src="https://static.wikia.nocookie.net/dragonquest/images/8/82/DQT_Gringham_whip.png" alt="古林蓋姆之鞭"></div>
+                        <div class="tier-info">
+                            <div class="tier-item-name">古林蓋姆之鞭 (グリンガムのムチ) <span class="tier-item-part">鞭</span></div>
+                            <div class="tier-item-desc"><b>【複合割草】</b> 完美的物理+魔力複合補正，極長判定範圍，局內升級可獲得全螢幕擴散效果。</div>
+                        </div>
+                    </div>
+                    <div class="tier-row">
+                        <div class="tier-badge tier-s">S</div>
+                        <div class="tier-icon"><img src="https://static.wikia.nocookie.net/dragonquest/images/8/87/DQT_Sage%27s_staff.png" alt="賢者之杖"></div>
+                        <div class="tier-info">
+                            <div class="tier-item-name">賢者之杖 (賢者の杖) <span class="tier-item-part">杖</span></div>
+                            <div class="tier-item-desc"><b>【魔法天尊】</b> 提供巨幅雙魔力加成。專屬技能可召喚大範圍持續判定的天雷，法師畢業武。</div>
+                        </div>
+                    </div>
+
+                    <div class="tier-row">
+                        <div class="tier-badge tier-a">A</div>
+                        <div class="tier-icon"><img src="https://static.wikia.nocookie.net/dragonquest/images/e/e0/DQT_Falcon_blade.png" alt="隼之劍"></div>
+                        <div class="tier-info">
+                            <div class="tier-item-name">隼之劍 (はやぶさの剣) <span class="tier-item-part">短劍</span></div>
+                            <div class="tier-item-desc"><b>【攻速特化】</b> 基礎攻擊偏低，但普攻自帶兩連擊。搭配高「靈巧」打暴擊流會有奇效。</div>
+                        </div>
+                    </div>
+                    <div class="tier-row">
+                        <div class="tier-badge tier-a">A</div>
+                        <div class="tier-icon"><img src="https://static.wikia.nocookie.net/dragonquest/images/2/23/DQT_Demon_spear.png" alt="惡魔之矛"></div>
+                        <div class="tier-info">
+                            <div class="tier-item-name">惡魔之矛 (デーモンスピア) <span class="tier-item-part">長槍</span></div>
+                            <div class="tier-item-desc"><b>【即死判定】</b> 攻擊時自帶「機率性即死效果」。對付深層血厚但無即死抗性的精英怪有奇效。</div>
+                        </div>
+                    </div>
+                    <div class="tier-row">
+                        <div class="tier-badge tier-a">A</div>
+                        <div class="tier-icon"><img src="https://static.wikia.nocookie.net/dragonquest/images/5/5a/DQT_Golden_claws.png" alt="黃金之爪"></div>
+                        <div class="tier-info">
+                            <div class="tier-item-name">黃金之爪 (おうごんのツメ) <span class="tier-item-part">爪</span></div>
+                            <div class="tier-item-desc"><b>【武鬥家專屬】</b> 極高的暴擊補正。雖然會附加遇敵率上升，但在 Roguelite 農怪局反而是神效！</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tier-armor" class="dq-card">
+                <h2 class="card-title">🛡️ 最強防具綜合排行 (AppMedia 評測)</h2>
+                <div class="card-content">
+                    <p>在 Roguelite 後期輪迴中，防具的被動效果往往比純數值更重要！</p>
+                    
+                    <div class="tier-row">
+                        <div class="tier-badge tier-ss">SS</div>
+                        <div class="tier-icon"><img src="https://static.wikia.nocookie.net/dragonquest/images/1/15/DQT_Metal_king_helm.png" alt="金屬王之盔"></div>
+                        <div class="tier-info">
+                            <div class="tier-item-name">金屬王之盔 (メタルキングの兜) <span class="tier-item-part">頭部</span></div>
+                            <div class="tier-item-desc"><b>【最高耐力】</b> 提供最高耐力數值，且自帶「防禦即死咒文 (ザキ)」以及封印抗性。</div>
+                        </div>
+                    </div>
+                    <div class="tier-row">
+                        <div class="tier-badge tier-ss">SS</div>
+                        <div class="tier-icon"><img src="https://static.wikia.nocookie.net/dragonquest/images/8/81/DQT_Erdrick%27s_armour.png" alt="羅德之鎧"></div>
+                        <div class="tier-info">
+                            <div class="tier-item-name">羅德之鎧 (ロトのよろい) <span class="tier-item-part">身體 (重甲)</span></div>
+                            <div class="tier-item-desc"><b>【頂級續航】</b> 物理防禦頂點。內建「戰鬥中每秒微幅恢復 HP」，極大提升推圖容錯率。</div>
+                        </div>
+                    </div>
+                    <div class="tier-row">
+                        <div class="tier-badge tier-ss">SS</div>
+                        <div class="tier-icon"><img src="https://static.wikia.nocookie.net/dragonquest/images/d/df/DQT_Flowing_dress.png" alt="水之羽衣"></div>
+                        <div class="tier-info">
+                            <div class="tier-item-name">水之羽衣 (みずのはごろも) <span class="tier-item-part">身體 (長袍)</span></div>
+                            <div class="tier-item-desc"><b>【抗魔/吐息神裝】</b> 法系專屬最強防具。內建極高的火系與冰系「吐息減免」。</div>
+                        </div>
+                    </div>
+                    <div class="tier-row">
+                        <div class="tier-badge tier-ss">SS</div>
+                        <div class="tier-icon"><img src="https://static.wikia.nocookie.net/dragonquest/images/5/52/DQT_Hero%27s_shield.png" alt="勇者之盾"></div>
+                        <div class="tier-info">
+                            <div class="tier-item-name">勇者之盾 (勇者の盾) <span class="tier-item-part">盾牌</span></div>
+                            <div class="tier-item-desc"><b>【全方位防護】</b> 大幅減輕全部屬性魔法傷害，附帶「格擋成功時恢復微量 MP」的超強被動。</div>
+                        </div>
+                    </div>
+                    
+                    <div class="tier-row">
+                        <div class="tier-badge tier-s">S</div>
+                        <div class="tier-icon"><img src="https://static.wikia.nocookie.net/dragonquest/images/1/11/DQT_Sacred_armour.png" alt="神聖鎧甲"></div>
+                        <div class="tier-info">
+                            <div class="tier-item-name">神聖鎧甲 (しんぴのよろい) <span class="tier-item-part">身體 (鎧甲)</span></div>
+                            <div class="tier-item-desc"><b>【受擊回復】</b> 非常適合手殘黨！擁有「受擊時機率發動回復咒文」的效果。</div>
+                        </div>
+                    </div>
+                    <div class="tier-row">
+                        <div class="tier-badge tier-s">S</div>
+                        <div class="tier-icon"><img src="https://static.wikia.nocookie.net/dragonquest/images/5/5c/DQT_Metal_king_shield.png" alt="金屬王之盾"></div>
+                        <div class="tier-info">
+                            <div class="tier-item-name">金屬王之盾 (メタルキングの盾) <span class="tier-item-part">盾牌</span></div>
+                            <div class="tier-item-desc"><b>【異常抗性】</b> 提供睡眠、麻痺、混亂等異常狀態抗性，應付深層怪物群的神器。</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
 
             <div id="farm-memory" class="dq-card active">
                 <h2 class="card-title">👻 記憶體周回推薦關卡 (Memories)</h2>
