@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>勇者鬥惡龍：破限亂鬥 - 冒險者攻略終端 v6.1</title>
+<style>
+    /* === 遊戲大廳底色與全局設定 === */
+    body {
+        background-color: #1a252c; 
+        background-image: radial-gradient(circle at center, #2c3e50 0%, #1a252c 100%);
+        color: #ffffff;
+        font-family: 'Helvetica Neue', 'Noto Sans TC', Arial, sans-serif;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 40px 15px;
+        margin: 0;
+        min-height: 100vh;
+    }
+
+    .header-title {
+        text-align: center;
+        color: #f8d038; 
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+        font-size: 2.2em;
+        margin-bottom: 30px;
+        letter-spacing: 2px;
+        width: 100%;
+    }
+
+    .dq-container {
+        display: flex;
+        flex-direction: row;
+        gap: 20px;
+        max-width: 1000px;
+        width: 100%;
+        flex-wrap: wrap; 
+        margin-bottom: 40px; 
+    }
+
+    /* === 左側選單 === */
+    .dq-menu-box {
+        background-color: #0b1426; 
+        border: 4px solid #ffffff; 
+        border-radius: 16px; 
+        padding: 20px;
+        flex: 1;
+        min-width: 220px;
+        max-width: 280px;
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.6), inset 0 0 0 3px #415a77; 
+        height: fit-content;
+    }
+
+    .dq-menu-title {
+        color: #f8d038;
+        font-size: 1.2em;
+        text-align: center;
+        border-bottom: 2px solid #415a77;
+        padding-bottom: 10px;
+        margin-top: 0;
+        margin-bottom: 10px;
+    }
+
+    .menu-category {
+        color: #9cb4d8;
+        font-size: 0.9em;
+        margin-top: 15px;
+        margin-bottom: 5px;
+        border-bottom: 1px dashed #415a77;
+        padding-bottom: 3px;
+    }
+
+    .menu-btn {
+        background: transparent;
+        color: #ffffff;
+        border: none;
+        width: 100%;
+        text-align: left;
+        font-size: 1.1em;
+        padding: 8px 10px;
+        margin-bottom: 4px;
+        cursor: pointer;
+        font-family: inherit;
+        border-radius: 8px;
+        transition: background 0.2s;
+        position: relative;
+    }
+
+    .menu-btn:hover { background-color: #1c2e4a; }
+    .menu-btn.active {
+        color: #f8d038;
+        font-weight: bold;
+        background-color: #1c2e4a;
+    }
+    .menu-btn.active::before {
+        content: '▶';
+        position: absolute;
+        left: -10px;
+        color: #f8d038;
+    }
+
+    /* === 右側內容區 === */
+    .dq-content-box {
+        flex: 2;
+        min-width: 300px;
+        position: relative;
+    }
+
+    .dq-card {
+        background-color: #0b1426; 
+        border: 4px solid #ffffff; 
+        border-radius: 16px; 
+        padding: 24px 30px;
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.6), inset 0 0 0 3px #415a77; 
+        display: none; 
+        animation: fadeIn 0.3s ease-in-out;
+    }
+
+    .dq-card.active { display: block; }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(5px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card-title {
+        color: #f8d038; 
+        font-size: 1.8em;
+        margin-top: 0;
+        margin-bottom: 16px;
+        border-bottom: 1px dashed #415a77;
+        padding-bottom: 12px;
+        text-shadow: 1px 1px 2px #000;
+    }
+
+    .card-content { font-size: 1.1em; line-height: 1.7; color: #e8ecf1; }
+    .card-content ul { padding-left: 20px; margin-top: 5px; }
+    .card-content li { margin-bottom: 8px; }
+
+    .highlight-phy { color: #ff6b6b; font-weight: bold; }
+    .highlight-mag { color: #c56cf0; font-weight: bold; }
+    .highlight-heal { color: #00d2d3; font-weight: bold; }
+    .highlight-tip { color: #4cd137; }
+    .highlight-warn { color: #ff9f43; font-weight: bold; }
+
+    /* === Tier 表專用 CSS === */
+    .tier-row {
+        display: flex;
+        background: #152238;
+        border: 1px solid #415a77;
+        border-radius: 8px;
+        margin-bottom: 15px;
+        overflow: hidden;
+        align-items: center;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .tier-row:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.5); }
+    .tier-badge { font-size: 1.5em; font-weight: bold; padding: 20px; min-width: 60px; text-align: center; text-shadow: 1px 1px 2px rgba(0,0,0,0.8); }
+    .tier-ss { background: linear-gradient(135deg, #ff4757, #ff6b81); color: white; }
+    .tier-s { background: linear-gradient(135deg, #ffa502, #ff7f50); color: white; }
+    .tier-a { background: linear-gradient(135deg, #2ed573, #7bed9f); color: white; }
+    .tier-icon { padding: 10px; display: flex; align-items: center; justify-content: center; }
+    .tier-icon img { width: 76px; height: 76px; object-fit: contain; border-radius: 8px; border: 2px solid #f8d038; background-color: #2c3e50; box-shadow: inset 0 0 10px rgba(0,0,0,0.8); padding: 5px; }
+    .tier-info { padding: 10px 15px; flex: 1; }
+    .tier-item-name { font-size: 1.2em; color: #f8d038; font-weight: bold; margin-bottom: 5px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .tier-item-part { font-size: 0.7em; background-color: #415a77; padding: 2px 8px; border-radius: 12px; color: white; white-space: nowrap; }
+    .tier-item-desc { font-size: 0.95em; color: #dcdde1; line-height: 1.5; }
+
+    /* === DQ 經典雙層白框黑底對話窗 === */
+    .dq-classic-window {
+        background-color: #000000;
+        border: 3px solid #ffffff;
+        border-radius: 8px;
+        padding: 15px;
+        margin-bottom: 20px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.8), inset 0 0 0 2px #000000, inset 0 0 0 4px #ffffff;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: 15px;
+        position: relative;
+    }
+
+    .dq-classic-window.recommended {
+        border-color: #f8d038;
+        box-shadow: 0 0 15px rgba(248, 208, 56, 0.4), inset 0 0 0 2px #000000, inset 0 0 0 4px #f8d038;
+    }
+
+    .monster-sprite {
+        width: 80px;
+        height: 80px;
+        flex-shrink: 0;
+        background: transparent;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+    .monster-sprite img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        filter: drop-shadow(1px 1px 0px #fff) drop-shadow(-1px -1px 0px #fff); 
+    }
+
+    .monster-data {
+        flex: 1;
+    }
+
+    .monster-header {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        border-bottom: 2px dashed #444;
+        padding-bottom: 12px;
+        margin-bottom: 12px;
+    }
+
+    .monster-name {
+        font-size: 1.3em;
+        color: #ffffff;
+        font-weight: bold;
+        letter-spacing: 2px;
+    }
+
+    /* ★ 這裡是最新的關卡標籤 UI 設計 ★ */
+    .stage-container {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+    }
+    
+    .stage-label {
+        font-size: 0.85em;
+        color: #9cb4d8;
+        margin-right: 4px;
+    }
+
+    .stage-badge {
+        background-color: #1c2e4a;
+        border: 1px solid #f8d038;
+        color: #f8d038;
+        padding: 3px 8px;
+        border-radius: 6px;
+        font-size: 0.85em;
+        font-weight: bold;
+        box-shadow: 1px 1px 3px rgba(0,0,0,0.6);
+        font-family: monospace; /* 數字使用等寬字體更整齊 */
+    }
+
+    .monster-drops {
+        font-size: 1.05em;
+        color: #cccccc;
+        line-height: 1.6;
+    }
+    
+    .drop-stat { color: #4cd137; font-weight: bold; }
+    .drop-skill { color: #00d2d3; font-weight: bold; }
+    
+    .rec-badge {
+        position: absolute;
+        top: -12px;
+        right: -10px;
+        background-color: #ff4757;
+        color: white;
+        font-weight: bold;
+        padding: 4px 10px;
+        border-radius: 20px;
+        border: 2px solid #fff;
+        font-size: 0.85em;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.5);
+        transform: rotate(5deg);
+    }
+
+    /* === 頁尾免責聲明 CSS === */
+    .dq-footer {
+        width: 100%;
+        max-width: 1000px;
+        text-align: center;
+        border-top: 1px dashed #415a77;
+        padding-top: 20px;
+        margin-top: 20px;
+        font-size: 0.9em;
+        color: #9cb4d8;
+        line-height: 1.6;
+    }
+    .dq-footer a { color: #f8d038; text-decoration: none; transition: color 0.2s; }
+    .dq-footer a:hover { color: #ffffff; text-decoration: underline; }
+
+</style>
+</head>
+<body>
+
+    <h1 class="header-title">⚔️ 破限亂鬥 冒險者攻略終端 🛡️</h1>
+    
+    <div class="dq-container">
+        <aside class="dq-menu-box">
+            <h2 class="dq-menu-title">指令選單</h2>
+            <div class="menu-category">【基礎能力值】</div>
+            <button class="menu-btn" onclick="switchTab('hpmp', this)">❤️ 最大HP & MP</button>
+            <button class="menu-btn" onclick="switchTab('strength', this)">💪 力量</button>
+            <button class="menu-btn" onclick="switchTab('agility', this)">💨 速度</button>
+            <div class="menu-category">【進階戰鬥屬性】</div>
+            <button class="menu-btn" onclick="switchTab('deftness', this)">🎯 靈巧</button>
+            <button class="menu-btn" onclick="switchTab('resilience', this)">🛡️ 耐力</button>
+            <button class="menu-btn" onclick="switchTab('magicmight', this)">☄️ 攻擊魔力</button>
+            <button class="menu-btn" onclick="switchTab('magicmend', this)">✨ 回復魔力</button>
+            <button class="menu-btn" onclick="switchTab('spelldef', this)">🔮 咒文守備力</button>
+            <div class="menu-category">【最強裝備圖鑑】</div>
+            <button class="menu-btn" onclick="switchTab('tier-weapon', this)">🗡️ 最強武器 (全圖鑑)</button>
+            <button class="menu-btn" onclick="switchTab('tier-armor', this)">🛡️ 最強防具 (全部位)</button>
+            <div class="menu-category">【周回攻略清單】</div>
+            <button class="menu-btn active" onclick="switchTab('farm-memory', this)">👻 記憶體農場 (推薦)</button>
+        </aside>
+
+        <main class="dq-content-box">
+            
+            <div id="hpmp" class="dq-card"><h2 class="card-title">❤️ 最大HP / 💧 最大MP</h2><div class="card-content"><p>決定你能承受容錯傷害的空間與施放必殺技的次數。</p></div></div>
+            <div id="strength" class="dq-card"><h2 class="card-title">💪 力量 (ちから)</h2><div class="card-content"><p>轉化為物理攻擊力，決定劍技、格鬥技傷害。</p></div></div>
+            <div id="agility" class="dq-card"><h2 class="card-title">💨 速度 (すばやさ)</h2><div class="card-content"><p>影響動作玩法中的墊步無敵時間與冷卻。</p></div></div>
+            <div id="deftness" class="dq-card"><h2 class="card-title">🎯 靈巧 (きようさ)</h2><div class="card-content"><p>影響物理與魔法觸發會心/暴走一擊的機率。</p></div></div>
+            <div id="resilience" class="dq-card"><h2 class="card-title">🛡️ 耐力 (みのまもり)</h2><div class="card-content"><p>轉化為物理防禦力，防秒殺保命符。</p></div></div>
+            <div id="magicmight" class="dq-card"><h2 class="card-title">☄️ 攻擊魔力 (こうげき魔力)</h2><div class="card-content"><p>決定攻擊型魔法的極限傷害。</p></div></div>
+            <div id="magicmend" class="dq-card"><h2 class="card-title">✨ 回復魔力 (かいふく魔力)</h2><div class="card-content"><p>直接影響補血咒文的補血量，僧侶核心屬性。</p></div></div>
+            <div id="spelldef" class="dq-card"><h2 class="card-title">🔮 咒文守備力 (呪文耐性)</h2><div class="card-content"><p>受到敵方屬性魔法時大幅減少扣血量。</p></div></div>
+            <div id="tier-weapon" class="dq-card"><h2 class="card-title">🗡️ 最強武器排行</h2><div class="card-content"><p>請參考完整武器清單...</p></div></div>
+            <div id="tier-armor" class="dq-card"><h2 class="card-title">🛡️ 最強防具綜合排行</h2><div class="card-content"><p>請參考完整防具清單...</p></div></div>
+
+            <div id="farm-memory" class="dq-card active">
+                <h2 class="card-title">👻 記憶體周回推薦關卡 (Memories)</h2>
+                <div class="card-content">
+                    <p>在 Roguelite 的無盡輪迴中，刷取實用的「怪物記憶體」是提升隊伍基底素質的關鍵。以下為老玩家實測推薦的必刷清單：</p>
+                    <br>
+
+                    <div class="dq-classic-window">
+                        <div class="monster-sprite"><img src="https://static.wikia.nocookie.net/dragonquest/images/2/2d/Lime_slime.png" alt="萊姆史萊姆"></div>
+                        <div class="monster-data">
+                            <div class="monster-header">
+                                <span class="monster-name">萊姆史萊姆</span>
+                                <div class="stage-container">
+                                    <span class="stage-label">掉落關卡：</span>
+                                    <span class="stage-badge">1-5</span>
+                                    <span class="stage-badge">1-6</span>
+                                </div>
+                            </div>
+                            <div class="monster-drops">
+                                🔹 基礎素質：<span class="drop-stat">物理抗性 +2%</span><br>
+                                🔹 附加技能：贈送箭矢強化 <span class="drop-skill">「波米埃 (ボミエ)」</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dq-classic-window">
+                        <div class="monster-sprite"><img src="https://static.wikia.nocookie.net/dragonquest/images/7/77/Drackyma.png" alt="多拉奇瑪"></div>
+                        <div class="monster-data">
+                            <div class="monster-header">
+                                <span class="monster-name">多拉奇瑪</span>
+                                <div class="stage-container">
+                                    <span class="stage-label">掉落關卡：</span>
+                                    <span class="stage-badge">1-7</span>
+                                    <span class="stage-badge">1-9</span>
+                                </div>
+                            </div>
+                            <div class="monster-drops">
+                                🔹 基礎素質：<span class="drop-stat">風屬性物理傷害 +5%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dq-classic-window recommended">
+                        <div class="rec-badge">★★ 極度推薦 ★★</div>
+                        <div class="monster-sprite"><img src="https://static.wikia.nocookie.net/dragonquest/images/8/87/Minidemon.png" alt="迷你惡魔"></div>
+                        <div class="monster-data">
+                            <div class="monster-header">
+                                <span class="monster-name">迷你惡魔</span>
+                                <div class="stage-container">
+                                    <span class="stage-label">掉落關卡：</span>
+                                    <span class="stage-badge">2-13</span>
+                                    <span class="stage-badge">2-14</span>
+                                    <span class="stage-badge">2-16</span>
+                                    <span class="stage-badge">2-17</span>
+                                    <span class="stage-badge">2-18</span>
+                                </div>
+                            </div>
+                            <div class="monster-drops">
+                                🔹 基礎素質：<span class="drop-stat">咒文抗性 +2%</span><br>
+                                🔹 附加技能：贈送劍刃強化 <span class="drop-skill">「治癒 (ホイミ)」</span><br>
+                                <span style="font-size: 0.9em; color: #ff9f43;">💡 老手短評：面板數值極高，且附帶動作遊戲中最珍貴的回血技能，必刷滿！</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dq-classic-window">
+                        <div class="monster-sprite"><img src="https://static.wikia.nocookie.net/dragonquest/images/f/f6/Behoimi_slime.png" alt="貝霍伊姆史萊姆"></div>
+                        <div class="monster-data">
+                            <div class="monster-header">
+                                <span class="monster-name">貝霍伊姆史萊姆</span>
+                                <div class="stage-container">
+                                    <span class="stage-label">掉落關卡：</span>
+                                    <span class="stage-badge">3-7</span>
+                                    <span class="stage-badge">3-9</span>
+                                    <span class="stage-badge">3-10</span>
+                                    <span class="stage-badge">3-11</span>
+                                    <span class="stage-badge">3-12</span>
+                                </div>
+                            </div>
+                            <div class="monster-drops">
+                                🔹 基礎素質：<span class="drop-stat">魔力失控(爆擊)率 +3%</span><br>
+                                <span style="font-size: 0.9em; color: #ff9f43;">💡 老手短評：法系無雙割草的核心記憶體，魔法使專屬。</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dq-classic-window">
+                        <div class="monster-sprite"><img src="https://static.wikia.nocookie.net/dragonquest/images/3/36/Mummy_boy.png" alt="乾屍"></div>
+                        <div class="monster-data">
+                            <div class="monster-header">
+                                <span class="monster-name">乾屍</span>
+                                <div class="stage-container">
+                                    <span class="stage-label">掉落關卡：</span>
+                                    <span class="stage-badge">3-13</span>
+                                    <span class="stage-badge">3-14</span>
+                                    <span class="stage-badge">3-16</span>
+                                    <span class="stage-badge">3-17</span>
+                                    <span class="stage-badge">3-18</span>
+                                </div>
+                            </div>
+                            <div class="monster-drops">
+                                🔹 基礎素質：<span class="drop-stat">吐息抗性 +2%</span><br>
+                                🔹 附加技能：贈送尖刺強化 <span class="drop-skill">「波米埃 (ボミエ)」</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dq-classic-window">
+                        <div class="monster-sprite"><img src="https://static.wikia.nocookie.net/dragonquest/images/b/ba/Firebird.png" alt="食火鳥"></div>
+                        <div class="monster-data">
+                            <div class="monster-header">
+                                <span class="monster-name">食火鳥</span>
+                                <div class="stage-container">
+                                    <span class="stage-label">掉落關卡：</span>
+                                    <span class="stage-badge">3-20</span>
+                                </div>
+                            </div>
+                            <div class="monster-drops">
+                                🔹 基礎素質：<span class="drop-stat">炎屬性傷害 +6%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dq-classic-window">
+                        <div class="monster-sprite"><img src="https://static.wikia.nocookie.net/dragonquest/images/2/23/Brownie.png" alt="巨大錘"></div>
+                        <div class="monster-data">
+                            <div class="monster-header">
+                                <span class="monster-name">巨大錘</span>
+                                <div class="stage-container">
+                                    <span class="stage-label">掉落關卡：</span>
+                                    <span class="stage-badge">4-12</span>
+                                    <span class="stage-badge">4-14</span>
+                                    <span class="stage-badge">4-15</span>
+                                    <span class="stage-badge">4-18</span>
+                                    <span class="stage-badge">4-19</span>
+                                </div>
+                            </div>
+                            <div class="monster-drops">
+                                🔹 基礎素質：<span class="drop-stat">對野獸系傷害 +10%</span><br>
+                                🔹 附加技能：贈送球體強化 <span class="drop-skill">「治癒 (ホイミ)」</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <footer class="dq-footer">
+        本工具僅供個人學習與交流使用。<br>
+        所有資料來源於網路公開資訊與遊戲內容整理，版權歸原作者及遊戲公司所有。<br>
+        請勿用於任何商業用途，如有侵權請聯絡移除。<br>
+        作者：ryan3123　｜　<a href="#" onclick="alert('感謝您的回報！即將開啟表單...'); return false;">問題回報</a>
+    </footer>
+
+<script>
+    function switchTab(tabId, btnElement) {
+        var cards = document.querySelectorAll('.dq-card');
+        cards.forEach(function(card) {
+            card.classList.remove('active');
+        });
+
+        var btns = document.querySelectorAll('.menu-btn');
+        btns.forEach(function(btn) {
+            btn.classList.remove('active');
+        });
+
+        document.getElementById(tabId).classList.add('active');
+        btnElement.classList.add('active');
+    }
+</script>
+
+</body>
+</html>
